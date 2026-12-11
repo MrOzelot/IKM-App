@@ -292,9 +292,18 @@ addEventListener('online',()=>{setStat();refresh(true);pendingHint()});addEventL
 let tt;function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,3200)}
 
 /* ---------- Navigation ---------- */
-function go(v,p={},push=true){if(push)hist.push(route);route={v,...p};render();scrollTo(0,0)}
-$('#back').addEventListener('click',()=>{route=hist.pop()||{v:'lernen'};render()});
-document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{hist=[];go(b.dataset.go,{},false)}));
+let depth=0,pendingCb=null;
+try{history.replaceState({d:0},'')}catch{}
+function go(v,p={},push=true){if(push){hist.push(route);depth++;try{history.pushState({d:depth},'')}catch{}}route={v,...p};render();scrollTo(0,0)}
+function resetTo(n,cb){if(depth<=n){cb();return}pendingCb=cb;history.go(n-depth)}
+addEventListener('popstate',e=>{const d=(e.state&&e.state.d)||0;
+  if(pendingCb){depth=d;const cb=pendingCb;pendingCb=null;if(!$('#ov').hidden)closeOvUI();cb();return}
+  depth=d;if(!$('#ov').hidden){closeOvUI();return}
+  route=hist.pop()||{v:'lernen'};render()});
+$('#back').addEventListener('click',()=>history.back());
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.go;
+  resetTo(0,()=>{if(v==='lernen'){hist=[];route={v};render();scrollTo(0,0)}else{hist=[{v:'lernen'}];depth=1;try{history.pushState({d:1},'')}catch{}route={v};render();scrollTo(0,0)}})}));
+function openOv(){$('#ov').hidden=false;document.body.style.overflow='hidden';depth++;try{history.pushState({d:depth,ov:1},'')}catch{}}
 function chrome(title,back){$('#ttl').textContent=title;$('#back').hidden=!back;$('#tblogo').hidden=!!back;
   document.querySelectorAll('[data-go]').forEach(b=>b.toggleAttribute('aria-current',false));
   const tab={lernen:'lernen',lf:'lernen',card:'lernen',aufgaben:'aufgaben',notizen:'notizen',mehr:'mehr',vorschlag:'mehr',einst:'mehr',install:'mehr'}[route.v];
@@ -331,7 +340,7 @@ function render(){const M=$('#main');const v=route.v;const seen=seenCards();
       ${o.length?`<div class="origbox"><b>Original-Seite${o.length>1?'n':''}</b><p class="mut small" style="margin:4px 0 12px">Deine Mitschrift, aus der diese Karte stammt. Wird nur mit Internet geladen und danach auf dem Handy behalten.</p><button class="btn alt" id="og">${o.length} Original-Seite${o.length>1?'n':''} ansehen</button></div>`:''}
       ${nT?`<button class="btn alt" id="gotasks">Übungsaufgaben zu ${esc(c.f)}</button>`:''}</article>`;
     if(o.length)$('#og').addEventListener('click',()=>showPages(c.t,o));
-    if(nT)$('#gotasks').addEventListener('click',()=>{hist=[];go('aufgaben',{f:c.f},false)});return}
+    if(nT)$('#gotasks').addEventListener('click',()=>resetTo(0,()=>{hist=[{v:'lernen'}];depth=1;try{history.pushState({d:1},'')}catch{}route={v:'aufgaben',f:c.f};render();scrollTo(0,0)}));return}
   if(v==='aufgaben'){chrome('Aufgaben',false);const T=D.tasks||[];const fs=[...new Set(T.map(t=>t.f).filter(Boolean))].sort((a,b)=>lfN(a)-lfN(b));
     const f=route.f||'';const L=T.filter(t=>!f||t.f===f).sort((a,b)=>(b.c||0)-(a.c||0));const open=route.open||(route.open=new Set());
     M.innerHTML=T.length?`<label class="sec" for="tf" style="display:block;margin-top:0">Lernfeld</label><select class="in" id="tf"><option value="">Alle (${T.length})</option>${fs.map(x=>`<option${x===f?' selected':''}>${esc(x)}</option>`).join('')}</select><p class="sec">${L.length} Aufgabe${L.length==1?'':'n'}</p>`+
@@ -404,21 +413,22 @@ function kInit(){const pk=$('#peek'),b=$('#pbub');if(!pk)return;const hr=new Dat
 /* ---------- Originale ---------- */
 async function origSize(){let n=0,b=0;try{const c=await caches.open('ikm-orig');for(const k of await c.keys()){const r=await c.match(k);if(r){n++;b+=(await r.blob()).size}}}catch{}return {n,b}}
 const urls=[];
-async function showPages(title,paths){const ov=$('#ov');$('#ovh').textContent=title;const B=$('#ovb');ov.hidden=false;document.body.style.overflow='hidden';
+async function showPages(title,paths){$('#ovh').textContent=title;const B=$('#ovb');openOv();
   B.innerHTML=`<div class="pages">${paths.map((p,i)=>`<div data-pi="${i}"><p class="pmsg">Seite ${i+1} wird geladen …</p></div>`).join('')}</div>`;
   for(let i=0;i<paths.length;i++){const box=B.querySelector(`[data-pi="${i}"]`);if(!box)return;
     try{const r=await fetch(D.orig[paths[i]]);if(!r.ok)throw new Error(r.status===504?'offline':'x');
       const bl=new Blob([await dec(await r.arrayBuffer())],{type:'image/jpeg'});const u=URL.createObjectURL(bl);urls.push(u);
       box.innerHTML=`<img alt="Original-Seite ${i+1}" src="${u}">`}
     catch(e){box.innerHTML=`<p class="pmsg">${e.message==='offline'||!navigator.onLine?'Diese Seite ist nur mit Internet verfügbar.':'Seite konnte nicht geladen werden.'}</p>`}}}
-function closeOv(){$('#ov').hidden=true;document.body.style.overflow='';$('#ovb').innerHTML='';while(urls.length)URL.revokeObjectURL(urls.pop())}
+function closeOv(){if(!$('#ov').hidden)history.back()}
+function closeOvUI(){$('#ov').hidden=true;document.body.style.overflow='';$('#ovb').innerHTML='';while(urls.length)URL.revokeObjectURL(urls.pop())}
 $('#ovx').addEventListener('click',closeOv);addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)closeOv()});
 
 /* ---------- Neuigkeiten ---------- */
 function bell(){const last=ls.get('newsSeen',0);$('#belldot').hidden=!(D.news||[]).some(n=>(n.at||0)>last)}
 $('#bell').addEventListener('click',()=>{const last=ls.get('newsSeen',0);const N=(D.news||[]).slice().sort((a,b)=>(b.at||0)-(a.at||0));
   $('#ovh').textContent='Neuigkeiten';$('#ovb').innerHTML=N.length?N.map(n=>`<div class="ni${(n.at||0)>last?' nw':''}"><span class="mut small">${fmtD(n.at)}</span><h3>${esc(n.title||'')}</h3><p>${esc(n.text||'')}</p></div>`).join(''):'<p class="empty">Noch keine Neuigkeiten.</p>';
-  $('#ov').hidden=false;document.body.style.overflow='hidden';ls.set('newsSeen',Date.now());bell()});
+  openOv();ls.set('newsSeen',Date.now());bell()});
 
 /* ---------- Start ---------- */
 async function refresh(silent){const old=D&&D.at;const r=await loadData();

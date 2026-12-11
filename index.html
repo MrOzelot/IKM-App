@@ -49,13 +49,13 @@ textarea.in{min-height:120px;resize:vertical}
 #lock .in{background:#fff;color:#2a1215;border:0}
 #lock .btn{background:var(--mark);color:#2a1215;width:100%}
 #lock .box{width:100%;max-width:380px;text-align:center}
-#lock img{width:112px;height:112px;margin-bottom:18px}
+#lock .kbig{margin-bottom:10px}
 #lock form{display:grid;gap:12px;margin-top:20px}
 #lockmsg{min-height:1.5em;color:#fff;font-weight:600;font-size:15px}
 </style>
 <section id="lock" hidden>
   <div class="box">
-    <img src="icons/icon-192.png" alt="">
+    <div class="kbig peek wave" id="lockk" style="position:static"></div>
     <h1>IKM</h1>
     <p class="mut">Gib das Klassen-Passwort ein. Danach merkt sich die App das und funktioniert auch ohne Internet.</p>
     <form id="lockform" autocomplete="off">
@@ -176,10 +176,46 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
 </div>
 <div id="toast" hidden role="status"></div>
 
+
+<style>
+.sw{position:relative;margin-top:4px}
+.sw .sbox{position:relative;z-index:1}
+.hi{margin:6px 120px 14px 0;color:#fff;font-family:Lexend,Inter,sans-serif;font-weight:600;font-size:22px;line-height:1.2}
+.hi small{display:block;font-family:Inter,sans-serif;font-weight:500;font-size:14px;color:#ffd9de;margin-top:3px}
+.peek{position:absolute;right:12px;bottom:calc(100% - 10px - 64px);width:96px;height:78px;padding:0;border:0;background:none;z-index:0;top:-6px;bottom:auto}
+.peek svg{width:100%;height:100%;overflow:visible}
+.pk-body{animation:pkbob 4s ease-in-out infinite}
+.pk-eyes{animation:pklook 7s ease-in-out infinite}
+.pk-blink{transform-origin:48px 47px;animation:pkblink 5s infinite}
+.pk-arm{transform-origin:76px 62px;transform:rotate(55deg);animation:pkwave 11s ease-in-out infinite}
+.peek:active .pk-arm,.peek.wave .pk-arm{animation:pkwave2 1.2s ease-in-out infinite}
+@keyframes pkbob{0%,100%{transform:translateY(2px)}50%{transform:translateY(-1px)}}
+@keyframes pklook{0%,18%{transform:translateX(0)}25%,42%{transform:translateX(-3px)}50%,68%{transform:translateX(3px)}75%,100%{transform:translateX(0)}}
+@keyframes pkblink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes pkwave{0%,78%{transform:rotate(55deg)}82%{transform:rotate(-10deg)}86%{transform:rotate(15deg)}90%{transform:rotate(-10deg)}94%{transform:rotate(15deg)}98%,100%{transform:rotate(55deg)}}
+@keyframes pkwave2{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(15deg)}}
+.cap-night{display:none}
+@media(prefers-color-scheme:dark){.cap-day{display:none}.cap-night{display:inline}}
+.pk-sadm,.pk-closed{display:none}
+.peek.sad .pk-smile{display:none}.peek.sad .pk-sadm{display:inline}.peek.sad .pk-eyes{animation:none;transform:translateY(2px)}.peek.sad .pk-arm{animation:none}
+.peek.sleep .pk-eyes{display:none}.peek.sleep .pk-closed{display:inline}.peek.sleep .pk-arm{animation:none;transform:rotate(60deg)}
+.peek.look .pk-eyes{animation:none;transform:translate(-3px,2px)}
+.pbub{position:absolute;right:112px;top:-4px;max-width:min(250px,calc(100vw - 150px));background:#fff;color:#2a1215;font-size:14px;font-weight:600;padding:8px 12px;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.2);line-height:1.35;z-index:3;text-align:left;border:0}
+.pbub::after{content:"";position:absolute;right:-7px;top:16px;border:7px solid transparent;border-left-color:#fff;border-right:0}
+.pbub u{text-decoration:none;color:#c8102e}
+.pbub:not([hidden]){animation:bubIn .25s ease both}
+@keyframes bubIn{from{opacity:0;transform:translateY(4px) scale(.96)}to{opacity:1;transform:none}}
+.kbig{width:130px;height:106px;margin:0 auto 6px;display:block}
+.kbig svg{width:100%;height:100%;overflow:visible}
+.kmini{display:flex;align-items:center;gap:12px;justify-content:center;color:var(--mut)}
+.kmini span.k{width:64px;height:52px;flex:none}
+.kmini svg{width:100%;height:100%;overflow:visible}
+</style>
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KSVG='<svg viewBox="0 0 96 78" aria-hidden="true"><g class="pk-body"><rect x="20" y="30" width="56" height="60" rx="10" fill="#fff" stroke="#2a1215" stroke-width="3"/><g class="cap-day"><rect x="24" y="10" width="48" height="12" rx="3" fill="#c8102e" stroke="#2a1215" stroke-width="1.5"/><polygon points="48,0 81,12 48,22 15,12" fill="#c8102e" stroke="#2a1215" stroke-width="1.5" stroke-linejoin="round"/><line x1="75" y1="13" x2="77" y2="28" stroke="#ffe14d" stroke-width="3"/><circle cx="77" cy="30" r="3" fill="#ffe14d"/></g><g class="cap-night"><path d="M22 30 C24 12 44 2 64 6 C78 9 86 18 86 30 C80 22 72 19 64 20 Z" fill="#3b4a9c" stroke="#2a1215" stroke-width="1.5" stroke-linejoin="round"/><circle cx="68" cy="12" r="1.6" fill="#ffe14d"/><circle cx="50" cy="9" r="1.3" fill="#ffe14d"/><rect x="18" y="24" width="60" height="9" rx="4.5" fill="#fff" stroke="#2a1215" stroke-width="1.5"/><circle cx="87" cy="33" r="5" fill="#fff" stroke="#2a1215" stroke-width="1.5"/></g><g class="pk-eyes"><g class="pk-blink"><circle cx="38" cy="47" r="4.2" fill="#2a1215"/><circle cx="58" cy="47" r="4.2" fill="#2a1215"/><circle cx="39.5" cy="45.5" r="1.4" fill="#fff"/><circle cx="59.5" cy="45.5" r="1.4" fill="#fff"/></g></g><g class="pk-closed"><path d="M33 48q5 3 10 0M53 48q5 3 10 0" fill="none" stroke="#2a1215" stroke-width="2.6" stroke-linecap="round"/></g><path class="pk-smile" d="M40 57 Q48 63 56 57" fill="none" stroke="#2a1215" stroke-width="3" stroke-linecap="round"/><path class="pk-sadm" d="M40 61 Q48 55 56 61" fill="none" stroke="#2a1215" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="55" r="4" fill="#ffb3bc"/><circle cx="66" cy="55" r="4" fill="#ffb3bc"/></g><g class="pk-arm"><path d="M76 62 Q90 52 88 38" fill="none" stroke="#2a1215" stroke-width="5" stroke-linecap="round"/><circle cx="88" cy="36" r="5" fill="#fff" stroke="#2a1215" stroke-width="3"/></g></svg>';
 const FORM='https://docs.google.com/forms/d/1kuzSbkePnIesuJ-Hk6PAxTv0f0swNDiRUqk0JmD4tcU/viewform';
 const LFC=['#888','#2563eb','#7c3aed','#ea580c','#059669','#0891b2','#d97706','#65a30d','#c026d3','#e11d48','#0d9488','#9333ea','#b45309'];
 const lfN=f=>{const m=String(f||'').match(/^LF\s*0*(\d+)/i);return m?+m[1]:0};
@@ -271,11 +307,15 @@ function bindCards(root){root.querySelectorAll('[data-card]').forEach(b=>b.addEv
 function render(){const M=$('#main');const v=route.v;const seen=seenCards();
   if(v==='lernen'){chrome('IKM',false);
     const q=route.q||'';
-    M.innerHTML=`<div class="hband"><form class="sbox" id="sf" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Begriff suchen …" aria-label="Karten durchsuchen" value="${esc(q)}" enterkeyhint="search"><button>Suchen</button></form></div><div id="res"></div>`;
+    const hr=new Date().getHours();const gr=hr<11?'Guten Morgen!':hr<18?'Hallo!':'Guten Abend!';
+    M.innerHTML=`<div class="hband"><div class="sw"><p class="hi">${gr}<small>Was lernen wir heute?</small></p><button class="peek" id="peek" aria-label="Karti – tipp mich an">${KSVG}</button><button class="pbub" id="pbub" hidden></button><form class="sbox" id="sf" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Begriff suchen …" aria-label="Karten durchsuchen" value="${esc(q)}" enterkeyhint="search"><button>Suchen</button></form></div></div><div id="res"></div>`;
+    kInit();$('#q').addEventListener('focus',()=>$('#peek').classList.add('look'));$('#q').addEventListener('blur',()=>$('#peek').classList.remove('look'));
     $('#sf').addEventListener('submit',e=>{e.preventDefault();$('#q').blur()});
     const draw=()=>{const t=$('#q').value.trim().toLowerCase();route.q=$('#q').value;const R=$('#res');
       if(t.length>1){const w=t.split(/\s+/);const hits=D.cards.filter(c=>{const h=[c.t,c.s,(c.k||[]).join(' '),c.e,c.f].join(' ').toLowerCase();return w.every(x=>h.includes(x))}).sort((a,b)=>(b.t.toLowerCase().includes(t))-(a.t.toLowerCase().includes(t)));
-        R.innerHTML=hits.length?`<p class="sec">Treffer<small>${hits.length}</small></p><div class="clist">${hits.slice(0,80).map(c=>cardItem(c,!seen.has(c.id))).join('')}</div>`:'<p class="empty">Keine Karte passt dazu.</p>';bindCards(R);return}
+        R.innerHTML=hits.length?`<p class="sec">Treffer<small>${hits.length}</small></p><div class="clist">${hits.slice(0,80).map(c=>cardItem(c,!seen.has(c.id))).join('')}</div>`:'<p class="empty">Keine Karte passt dazu.</p>';bindCards(R);
+        const pk=$('#peek');if(pk){pk.classList.toggle('sad',!hits.length);if(!hits.length)kSay('Dazu hab ich leider nichts … Vielleicht ein anderes Wort?')}return}
+      {const pk=$('#peek');if(pk)pk.classList.remove('sad')}
       const nw=D.cards.filter(c=>!seen.has(c.id)).sort((a,b)=>(b.u||b.c||0)-(a.u||a.c||0));
       R.innerHTML=`<p class="sec" style="margin-top:4px">Lernfelder<small>${D.cards.length} Karten</small></p><div class="lfgrid">${lfs().map(([f,n])=>`<button class="lfb" data-lf="${esc(f)}" style="--c:${lfCol(f)}"><span class="lfn">${lfSvg(f)}</span><b>${esc(f)}</b><small>${n} Karte${n==1?'':'n'}</small></button>`).join('')}</div>`+
         (nw.length&&seen.size?`<p class="sec">Neu für dich<small>${nw.length}</small></p><div class="clist">${nw.slice(0,8).map(c=>cardItem(c,true)).join('')}</div>`:'');
@@ -343,6 +383,24 @@ function sendForm(it){const txt=`[${it.cat}] ${it.text}`;
   if(navigator.clipboard)navigator.clipboard.writeText(txt).then(done,done);else done();if(route.v==='vorschlag')render()}
 function pendingHint(){const q=ls.get('queue',[]);if(q.length&&navigator.onLine)toast(`${q.length} Vorschlag${q.length>1?'e warten':' wartet'} – unter „Mehr“ absenden.`)}
 
+
+/* ---------- Karti ---------- */
+let kT=null,kI=0,kCard=null;
+const KTIPS=['Tipp: Lies erst die Zusammenfassung, dann die Erklärung. So bleibt mehr hängen!','Unter „Aufgaben“ kannst du dich selbst testen. Erst rechnen, dann die Lösung aufdecken!','Bei vielen Karten gibt es unten deine Original-Seiten. Einmal mit Internet geöffnet, hab ich sie für dich gespeichert.','Neue Karten hol ich mir automatisch, sobald du online bist.','Du kannst nach mehreren Wörtern gleichzeitig suchen, z. B. „Skonto Buchung“.'];
+function kSay(t,card){const b=$('#pbub');if(!b)return;b.innerHTML=t;b.hidden=false;kCard=card||null;clearTimeout(kT);kT=setTimeout(()=>{b.hidden=true;kCard=null},card?7000:5000)}
+function kInit(){const pk=$('#peek'),b=$('#pbub');if(!pk)return;const hr=new Date().getHours();
+  pk.classList.toggle('sleep',hr>=23||hr<6);
+  pk.addEventListener('click',()=>{pk.classList.remove('sad');
+    if(pk.classList.contains('sleep')){pk.classList.remove('sleep');kSay('Gähn … schon so spät! Noch kurz wiederholen und dann ab ins Bett.');return}
+    pk.classList.add('wave');setTimeout(()=>pk.classList.remove('wave'),1300);
+    if(!navigator.onLine&&kI%3===0){kI++;kSay('Kein Internet? Kein Problem, ich hab alle Karten dabei!');return}
+    const seen=seenCards();const pool=D.cards.filter(c=>!seen.has(c.id));const all=pool.length?pool:D.cards;
+    if(kI++%2===0&&all.length){const c=all[Math.floor(Math.random()*all.length)];kSay(`Wie wär's mit <u>${esc(c.t)}</u>? Tipp hier!`,c.id);return}
+    kSay(esc(KTIPS[Math.floor(Math.random()*KTIPS.length)]))});
+  b.addEventListener('click',()=>{if(kCard)go('card',{id:kCard});else b.hidden=true});
+  if(!ls.get('kHello',false)){ls.set('kHello',true);setTimeout(()=>kSay('Hallo, ich bin Karti! Tipp mich an, dann hab ich einen Tipp oder eine Karte für dich.'),700)}
+  else{const nw=ls.get('kNew',0);if(nw){ls.set('kNew',0);setTimeout(()=>kSay(`Es gibt ${nw} neue Karte${nw>1?'n':''}! Schau unten bei „Neu für dich“.`),700)}}}
+
 /* ---------- Originale ---------- */
 async function origSize(){let n=0,b=0;try{const c=await caches.open('ikm-orig');for(const k of await c.keys()){const r=await c.match(k);if(r){n++;b+=(await r.blob()).size}}}catch{}return {n,b}}
 const urls=[];
@@ -371,8 +429,9 @@ async function start(){const r=await loadData();
   if(r!==true){if(r==='key'){KEY=null;await kvSet('key',null);$('#lockmsg').textContent='Das Passwort wurde geändert. Bitte neu eingeben.'}else $('#lockmsg').textContent='Inhalte konnten nicht geladen werden. Für den ersten Start brauchst du Internet.';$('#lock').hidden=false;$('#app').hidden=true;return}
   $('#lock').hidden=true;$('#app').hidden=false;
   const prev=ls.get('known',null);if(!prev){ls.set('known',D.cards.map(c=>c.id));ls.set('seen',D.cards.map(c=>c.id))}
-  else{const nw=D.cards.filter(c=>!prev.includes(c.id)).length;ls.set('known',D.cards.map(c=>c.id));if(nw)setTimeout(()=>toast(`${nw} neue Karte${nw>1?'n':''} seit deinem letzten Besuch`),600)}
+  else{const nw=D.cards.filter(c=>!prev.includes(c.id)).length;ls.set('known',D.cards.map(c=>c.id));if(nw){ls.set('kNew',nw)}}
   setStat();bell();render();pendingHint()}
+$('#lockk').innerHTML=KSVG;
 (async()=>{if('serviceWorker' in navigator){try{await navigator.serviceWorker.register('sw.js')}catch{}
     let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded)return;reloaded=true;if(D)toast('App aktualisiert')})}
   const k=await kvGet('key');if(k){KEY=k;start()}else{$('#lock').hidden=false}})();

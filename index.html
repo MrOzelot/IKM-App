@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IKM</title>
+<meta name="description" content="IKM – Lernkarten, Übungsaufgaben und Original-Notizen der Berufsschule, auch offline.">
+<meta name="theme-color" content="#F7F3EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1C1A17" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="IKM">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{color-scheme:light dark;--bg:#F7F3EA;--card:#FFFDF8;--ink:#2B2B2B;--mut:#6B645A;--line:#E2DACA;--acc:#E4572E;--accs:#FBE3DA;--ok:#2F7D4F}
+@media(prefers-color-scheme:dark){:root{--bg:#1C1A17;--card:#26231F;--ink:#F1ECE2;--mut:#ABA294;--line:#3A352E;--acc:#F07A55;--accs:#3B2620;--ok:#6CC28F}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.15;margin:0 0 .4em}
+h1{font-size:30px}h2{font-size:24px}h3{font-size:19px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
+.btn{min-height:44px;padding:10px 18px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-weight:600}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.5}
+.in{width:100%;min-height:46px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:16px}
+textarea.in{min-height:120px;resize:vertical}
+.mut{color:var(--mut)}.small{font-size:14px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#lock{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+#lock .box{width:100%;max-width:380px;text-align:center}
+#lock img{width:112px;height:112px;margin-bottom:18px}
+#lock form{display:grid;gap:12px;margin-top:20px}
+#lockmsg{min-height:1.5em;color:var(--acc);font-size:15px}
+</style>
+<section id="lock" hidden>
+  <div class="box">
+    <img src="icons/icon-192.png" alt="">
+    <h1>IKM</h1>
+    <p class="mut">Gib das Klassen-Passwort ein. Danach merkt sich die App das und funktioniert auch ohne Internet.</p>
+    <form id="lockform" autocomplete="off">
+      <input class="in" id="pw" type="password" placeholder="Passwort" autocomplete="current-password" aria-label="Passwort">
+      <button class="btn" id="pwbtn">Öffnen</button>
+      <div id="lockmsg" role="status"></div>
+    </form>
+  </div>
+</section>
+
+<style>
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.tb{display:flex;align-items:center;gap:10px;min-height:56px}
+.tb img{width:34px;height:34px;border-radius:8px}
+.tb .ttl{font-family:Georgia,serif;font-size:22px;font-weight:700;flex:1}
+.icb{width:44px;height:44px;border-radius:12px;border:0;background:transparent;display:grid;place-items:center;position:relative}
+.icb svg{width:24px;height:24px}
+.dot{position:absolute;top:8px;right:8px;width:10px;height:10px;border-radius:50%;background:var(--acc);border:2px solid var(--bg)}
+#stat{font-size:13px;color:var(--mut);padding:0 0 8px;display:flex;align-items:center;gap:6px}
+#stat i{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+#stat.off i{background:var(--acc)}
+nav.bot{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav.bot button{border:0;background:none;min-height:60px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:12px;color:var(--mut)}
+nav.bot button svg{width:24px;height:24px}
+nav.bot button[aria-current=page]{color:var(--acc);font-weight:600}
+</style>
+<div id="app" hidden>
+<header class="top"><div class="wrap">
+  <div class="tb"><button class="icb" id="back" aria-label="Zurück" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><img src="icons/icon-192.png" alt="" id="tblogo"><span class="ttl" id="ttl">IKM</span>
+  <button class="icb" id="bell" aria-label="Neuigkeiten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="dot" id="belldot" hidden></span></button></div>
+  <div id="stat" role="status"><i></i><span id="stattxt">…</span></div>
+</div></header>
+
+<style>
+main{padding:18px 0 30px}
+.search{position:relative;margin:0 0 18px}
+.search input{padding-left:44px}
+.search svg{position:absolute;left:14px;top:13px;width:20px;height:20px;color:var(--mut)}
+.lfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
+.lfb{display:flex;align-items:center;gap:14px;text-align:left;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--card);min-height:76px}
+.lfn{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-weight:700;color:#fff;background:var(--c,#888);font-size:15px}
+.lfb b{display:block;font-size:16px}.lfb small{color:var(--mut)}
+.clist{display:grid;gap:10px}
+.ci{display:block;width:100%;text-align:left;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.ci b{display:block;font-size:16.5px;margin-bottom:3px}
+.ci span{color:var(--mut);font-size:14.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ci .tag{display:inline-block;font-size:12px;color:var(--c);font-weight:700;margin-bottom:4px}
+.new{display:inline-block;font-size:11px;background:var(--acc);color:#fff;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.sec{margin:26px 0 10px;font-size:14px;color:var(--mut);font-weight:600}
+.empty{padding:28px 0;text-align:center;color:var(--mut)}
+</style>
+<main class="wrap" id="main"></main>
+
+<nav class="bot" aria-label="Hauptmenü">
+  <button data-go="lernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/></svg>Lernen</button>
+  <button data-go="aufgaben"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 11l2 2 4-4M8.5 17h7"/></svg>Aufgaben</button>
+  <button data-go="notizen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>Notizen</button>
+  <button data-go="mehr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Mehr</button>
+</nav>
+</div>
+
+<style>
+.card h1{font-size:28px;margin-top:6px}
+.lead{font-size:17.5px;padding:14px 16px;border-left:4px solid var(--acc);background:var(--card);border-radius:0 12px 12px 0;margin:14px 0 20px}
+.md{font-size:16.5px}
+.md p{margin:.6em 0}.md ul,.md ol{padding-left:1.3em;margin:.5em 0}.md li{margin:.25em 0}
+.md table{border-collapse:collapse;width:100%;font-size:14.5px;margin:12px 0}
+.md td,.md th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.md th{background:var(--card)}
+.tblw{overflow-x:auto}
+.kw{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0}
+.kw span{font-size:13px;padding:4px 10px;border-radius:20px;background:var(--accs);color:var(--ink)}
+.origbox{margin:24px 0;padding:16px;border-radius:14px;border:1px dashed var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.task{padding:16px;border-radius:14px;border:1px solid var(--line);background:var(--card);margin-bottom:14px}
+.task .sol{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.lvl{font-size:12px;color:var(--mut);margin-left:8px}
+select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 20px) 20px,calc(100% - 14px) 20px;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
+.opt{display:block;width:100%;text-align:left;padding:16px;border-radius:14px;border:1px solid var(--line);background:var(--card);margin-bottom:10px}
+.opt b{display:block}.opt small{color:var(--mut)}
+.seg{display:flex;gap:8px;margin:10px 0 14px}
+.seg button{flex:1;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:transparent}
+.seg button[aria-pressed=true]{border-color:var(--acc);background:var(--accs);font-weight:600}
+.note{padding:14px 16px;border-radius:14px;background:var(--accs);margin:14px 0}
+</style>
+
+<style>
+.ov{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.ovtop{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:1}
+.ovtop .wrap{display:flex;align-items:center;gap:10px;min-height:56px}
+.ovtop h2{flex:1;margin:0;font-size:20px}
+.pages img{display:block;width:100%;height:auto;margin:0 auto 12px;background:#fff;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
+.pmsg{padding:30px 16px;text-align:center;color:var(--mut)}
+.ni{padding:14px 0;border-bottom:1px solid var(--line)}
+.ni.nw{border-left:4px solid var(--acc);padding-left:12px}
+.ni h3{font-size:17px;margin:2px 0}
+.ni p{margin:0;color:var(--mut);white-space:pre-wrap;overflow-wrap:anywhere}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;z-index:30;max-width:90vw}
+</style>
+<div class="ov" id="ov" hidden role="dialog" aria-modal="true" aria-labelledby="ovh">
+  <div class="ovtop"><div class="wrap"><h2 id="ovh"></h2><button class="icb" id="ovx" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
+  <div class="wrap" id="ovb" style="padding-top:14px;padding-bottom:30px"></div>
+</div>
+<div id="toast" hidden role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FORM='https://docs.google.com/forms/d/1kuzSbkePnIesuJ-Hk6PAxTv0f0swNDiRUqk0JmD4tcU/viewform';
+const LFC=['#888','#2563eb','#7c3aed','#ea580c','#059669','#0891b2','#d97706','#65a30d','#c026d3','#e11d48','#0d9488','#9333ea','#b45309'];
+const lfN=f=>{const m=String(f||'').match(/^LF\s*0*(\d+)/i);return m?+m[1]:0};
+const lfCol=f=>LFC[lfN(f)%LFC.length]||'#888';
+const ls={get(k,d){try{const v=localStorage.getItem('ikm_'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('ikm_'+k,JSON.stringify(v))}catch{}}};
+let KEY=null,D=null,route={v:'lernen'},hist=[];
+
+/* ---------- Schlüssel & Verschlüsselung ---------- */
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('ikm',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function kvGet(k){try{const db=await idb();return await new Promise(r=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(undefined)})}catch{return undefined}}
+async function kvSet(k,v){try{const db=await idb();await new Promise(r=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=r;t.onerror=r})}catch{}}
+async function getMeta(){const r=await fetch('key.json');if(!r.ok)throw new Error('net');const m=await r.json();ls.set('meta',m);return m}
+async function derive(pw,meta){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b64(meta.salt),iterations:meta.iter},base,{name:'AES-GCM',length:256},false,['decrypt'])}
+async function dec(buf){const u=new Uint8Array(buf);return crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},KEY,u.slice(12))}
+
+$('#lockform').addEventListener('submit',async e=>{e.preventDefault();const pw=$('#pw').value;const msg=$('#lockmsg');
+  if(!pw){msg.textContent='Bitte zuerst das Passwort eingeben.';return}
+  $('#pwbtn').disabled=true;msg.textContent='Wird geprüft …';
+  try{let meta=ls.get('meta',null);try{meta=await getMeta()}catch{}
+    if(!meta){msg.textContent='Für den ersten Start brauchst du Internet.';return}
+    const k=await derive(pw,meta);const chk=b64(meta.check);
+    try{await crypto.subtle.decrypt({name:'AES-GCM',iv:chk.slice(0,12)},k,chk.slice(12))}catch{msg.textContent='Das Passwort stimmt nicht.';return}
+    KEY=k;await kvSet('key',k);await kvSet('salt',meta.salt);msg.textContent='';start()}
+  catch(err){msg.textContent='Das hat nicht geklappt. Versuch es nochmal.'}
+  finally{$('#pwbtn').disabled=false}});
+
+/* ---------- Daten ---------- */
+async function loadData(){
+  let buf=null;try{const r=await fetch('data.enc',{cache:'no-cache'});if(r.ok)buf=await r.arrayBuffer()}catch{}
+  if(!buf)return false;
+  try{const txt=new TextDecoder().decode(await dec(buf));D=JSON.parse(txt);return true}
+  catch{return 'key'}
+}
+function origOf(c){const out=[];const push=p=>{if(p&&D.orig[p]&&!out.includes(p))out.push(p)};
+  (Array.isArray(c.img)?c.img:[]).forEach(push);
+  const m=D.pmap&&D.pmap[c.id];if(m){for(const pg of m.slice(1))push(`notizen/LF${m[0]}/${String(pg).padStart(2,'0')}.jpg`)}
+  return out}
+const lfs=()=>{const s=new Map();for(const c of D.cards){const f=c.f||'Sonstiges';s.set(f,(s.get(f)||0)+1)}return [...s.entries()].sort((a,b)=>lfN(a[0])-lfN(b[0])||a[0].localeCompare(b[0]))};
+
+/* ---------- Markdown ---------- */
+function inl(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<i>$2</i>')}
+function md(src){const L=String(src||'').split('\n');let h='',list=null;
+  const close=()=>{if(list){h+=`</${list}>`;list=null}};
+  for(let i=0;i<L.length;i++){let l=L[i];
+    if(/^\s*\|.*\|\s*$/.test(l)){close();const rows=[];while(i<L.length&&/^\s*\|.*\|\s*$/.test(L[i])){rows.push(L[i]);i++}i--;
+      const cells=r=>r.trim().replace(/^\||\|$/g,'').split('|').map(x=>x.trim());
+      const body=rows.filter(r=>!/^\s*\|[\s:|-]+\|\s*$/.test(r));
+      h+='<div class="tblw"><table>'+body.map((r,j)=>'<tr>'+cells(r).map(c=>j?`<td>${inl(c)}</td>`:`<th>${inl(c)}</th>`).join('')+'</tr>').join('')+'</table></div>';continue}
+    let m;
+    if(m=l.match(/^\s*[-•]\s+(.*)/)){if(list!=='ul'){close();h+='<ul>';list='ul'}h+=`<li>${inl(m[1])}</li>`;continue}
+    if(m=l.match(/^\s*(\d+)\.\s+(.*)/)){if(list!=='ol'){close();h+=`<ol start="${+m[1]}">`;list='ol'}h+=`<li>${inl(m[2])}</li>`;continue}
+    close();if(!l.trim())continue;
+    if(m=l.match(/^#{1,4}\s+(.*)/)){h+=`<h3>${inl(m[1])}</h3>`;continue}
+    h+=`<p>${inl(l)}</p>`}
+  close();return h}
+
+/* ---------- Status ---------- */
+const fmtD=ts=>{const d=new Date(ts);return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'})};
+function setStat(){const on=navigator.onLine;$('#stat').classList.toggle('off',!on);$('#stattxt').textContent=(on?'Online':'Offline')+(D?' · Stand: '+fmtD(D.at):'')}
+addEventListener('online',()=>{setStat();refresh(true);pendingHint()});addEventListener('offline',setStat);
+let tt;function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,3200)}
+
+/* ---------- Navigation ---------- */
+function go(v,p={},push=true){if(push)hist.push(route);route={v,...p};render();scrollTo(0,0)}
+$('#back').addEventListener('click',()=>{route=hist.pop()||{v:'lernen'};render()});
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{hist=[];go(b.dataset.go,{},false)}));
+function chrome(title,back){$('#ttl').textContent=title;$('#back').hidden=!back;$('#tblogo').hidden=!!back;
+  document.querySelectorAll('[data-go]').forEach(b=>b.toggleAttribute('aria-current',false));
+  const tab={lernen:'lernen',lf:'lernen',card:'lernen',aufgaben:'aufgaben',notizen:'notizen',mehr:'mehr',vorschlag:'mehr',einst:'mehr',install:'mehr'}[route.v];
+  const nb=document.querySelector(`[data-go="${tab}"]`);if(nb)nb.setAttribute('aria-current','page')}
+
+const seenCards=()=>new Set(ls.get('seen',[]));
+function cardItem(c,isNew){return `<button class="ci" data-card="${esc(c.id)}" style="--c:${lfCol(c.f)}"><span class="tag">${esc(c.f||'')}</span><b>${esc(c.t)}${isNew?'<span class="new">neu</span>':''}</b><span>${esc(c.s||'')}</span></button>`}
+function bindCards(root){root.querySelectorAll('[data-card]').forEach(b=>b.addEventListener('click',()=>go('card',{id:b.dataset.card})))}
+
+function render(){const M=$('#main');const v=route.v;const seen=seenCards();
+  if(v==='lernen'){chrome('IKM',false);
+    const q=route.q||'';
+    M.innerHTML=`<div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input class="in" id="q" type="search" placeholder="Karten durchsuchen …" aria-label="Karten durchsuchen" value="${esc(q)}"></div><div id="res"></div>`;
+    const draw=()=>{const t=$('#q').value.trim().toLowerCase();route.q=$('#q').value;const R=$('#res');
+      if(t.length>1){const w=t.split(/\s+/);const hits=D.cards.filter(c=>{const h=[c.t,c.s,(c.k||[]).join(' '),c.e,c.f].join(' ').toLowerCase();return w.every(x=>h.includes(x))}).sort((a,b)=>(b.t.toLowerCase().includes(t))-(a.t.toLowerCase().includes(t)));
+        R.innerHTML=hits.length?`<p class="sec">${hits.length} Treffer</p><div class="clist">${hits.slice(0,80).map(c=>cardItem(c,!seen.has(c.id))).join('')}</div>`:'<p class="empty">Keine Karte passt dazu.</p>';bindCards(R);return}
+      const nw=D.cards.filter(c=>!seen.has(c.id)).sort((a,b)=>(b.u||b.c||0)-(a.u||a.c||0));
+      R.innerHTML=`<p class="sec">Lernfelder · ${D.cards.length} Karten</p><div class="lfgrid">${lfs().map(([f,n])=>`<button class="lfb" data-lf="${esc(f)}"><span class="lfn" style="--c:${lfCol(f)}">${lfN(f)?'LF'+lfN(f):'•'}</span><span><b>${esc(f.replace(/^LF\s*\d+\s*/,'')||f)}</b><small>${n} Karte${n==1?'':'n'}</small></span></button>`).join('')}</div>`+
+        (nw.length&&seen.size?`<p class="sec">Neu für dich</p><div class="clist">${nw.slice(0,8).map(c=>cardItem(c,true)).join('')}</div>`:'');
+      R.querySelectorAll('[data-lf]').forEach(b=>b.addEventListener('click',()=>go('lf',{f:b.dataset.lf})));bindCards(R)};
+    $('#q').addEventListener('input',draw);draw();return}
+  if(v==='lf'){chrome(route.f,true);const L=D.cards.filter(c=>(c.f||'Sonstiges')===route.f).sort((a,b)=>a.t.localeCompare(b.t,'de'));
+    M.innerHTML=`<div class="clist">${L.map(c=>cardItem(c,!seen.has(c.id))).join('')}</div>`;bindCards(M);return}
+  if(v==='card'){const c=D.cards.find(x=>x.id===route.id);if(!c){go('lernen',{},false);return}
+    chrome(c.f||'Karte',true);seen.add(c.id);ls.set('seen',[...seen]);const o=origOf(c);
+    const nT=(D.tasks||[]).filter(t=>t.f===c.f).length;
+    M.innerHTML=`<article class="card"><span class="mut small">${esc(c.f||'')}</span><h1>${esc(c.t)}</h1>${c.s?`<div class="lead">${esc(c.s)}</div>`:''}<div class="md">${md(c.e)}</div>
+      ${(c.k||[]).length?`<div class="kw">${c.k.map(k=>`<span>${esc(k)}</span>`).join('')}</div>`:''}
+      ${o.length?`<div class="origbox"><b>Original-Seite${o.length>1?'n':''}</b><p class="mut small" style="margin:4px 0 12px">Deine Mitschrift, aus der diese Karte stammt. Wird nur mit Internet geladen und danach auf dem Handy behalten.</p><button class="btn alt" id="og">${o.length} Original-Seite${o.length>1?'n':''} ansehen</button></div>`:''}
+      ${nT?`<button class="btn alt" id="gotasks">Übungsaufgaben zu ${esc(c.f)}</button>`:''}</article>`;
+    if(o.length)$('#og').addEventListener('click',()=>showPages(c.t,o));
+    if(nT)$('#gotasks').addEventListener('click',()=>{hist=[];go('aufgaben',{f:c.f},false)});return}
+  if(v==='aufgaben'){chrome('Aufgaben',false);const T=D.tasks||[];const fs=[...new Set(T.map(t=>t.f).filter(Boolean))].sort((a,b)=>lfN(a)-lfN(b));
+    const f=route.f||'';const L=T.filter(t=>!f||t.f===f).sort((a,b)=>(b.c||0)-(a.c||0));const open=route.open||(route.open=new Set());
+    M.innerHTML=T.length?`<label class="sec" for="tf" style="display:block;margin-top:0">Lernfeld</label><select class="in" id="tf"><option value="">Alle (${T.length})</option>${fs.map(x=>`<option${x===f?' selected':''}>${esc(x)}</option>`).join('')}</select><p class="sec">${L.length} Aufgabe${L.length==1?'':'n'}</p>`+
+      L.map(t=>`<article class="task"><span class="mut small">${esc(t.f||'')}</span><span class="lvl">${esc(t.lvl||'')}</span><h3 style="margin-top:4px">${esc(t.t||'Aufgabe')}</h3><div class="md">${md(t.q)}</div><button class="btn${open.has(t.id)?' alt':''}" data-sol="${esc(t.id)}">${open.has(t.id)?'Lösung verbergen':'Lösung anzeigen'}</button>${open.has(t.id)?`<div class="sol md"><b>Musterlösung</b>${md(t.a)}</div>`:''}</article>`).join('')
+      :'<p class="empty">Noch keine Übungsaufgaben.</p>';
+    const tf=$('#tf');if(tf)tf.addEventListener('change',()=>{route.f=tf.value;render()});
+    M.querySelectorAll('[data-sol]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.sol;open.has(id)?open.delete(id):open.add(id);const y=scrollY;render();scrollTo(0,y)}));return}
+  if(v==='notizen'){chrome('Original-Notizen',false);const N=D.notes||[];
+    M.innerHTML=`<p class="mut">Deine kompletten Mitschriften als Original-Seiten. Brauchen Internet beim ersten Öffnen, danach sind sie auch offline da.</p><div class="clist">${N.map((n,i)=>`<button class="lfb" data-nb="${i}"><span class="lfn" style="--c:${lfCol(n.l)}">LF${lfN(n.l)}</span><span><b>${esc(String(n.l).replace(/^LF\s*\d+\s*/,''))}</b><small>${n.p.length} Seiten</small></span></button>`).join('')}</div>`;
+    M.querySelectorAll('[data-nb]').forEach(b=>b.addEventListener('click',()=>{const n=N[+b.dataset.nb],k=lfN(n.l);showPages(n.l,n.p.map(p=>`notizen/LF${k}/${String(p).padStart(2,'0')}.jpg`).filter(p=>D.orig[p]))}));return}
+  if(v==='mehr'){chrome('Mehr',false);const q=ls.get('queue',[]);
+    M.innerHTML=`<button class="opt" data-o="vorschlag"><b>Vorschlag machen</b><small>Neues Wissen oder eine Idee für die App einreichen${q.length?` · ${q.length} wartet auf Internet`:''}</small></button>
+      <button class="opt" data-o="einst"><b>Speicher & Einstellungen</b><small>Gespeicherte Originale, Aktualisieren</small></button>
+      <button class="opt" data-o="install"><b>App auf dem Startbildschirm</b><small>So installierst du IKM auf Android und iPhone</small></button>
+      <p class="mut small" style="margin-top:22px">IKM · Inhalte Stand ${fmtD(D.at)} · ${D.cards.length} Karten</p>`;
+    M.querySelectorAll('[data-o]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.o)));return}
+  if(v==='vorschlag'){chrome('Vorschlag',true);const q=ls.get('queue',[]);const cat=route.cat||'Wissen';
+    M.innerHTML=`<p class="mut">Vorschläge landen beim Ersteller der IKM-Datenbank. Hast du gerade kein Internet, merkt sich die App deinen Vorschlag und erinnert dich, sobald du wieder online bist.</p>
+      <div class="seg" role="group" aria-label="Art des Vorschlags"><button data-cat="Wissen" aria-pressed="${cat==='Wissen'}">Wissen</button><button data-cat="Seite" aria-pressed="${cat==='Seite'}">Idee für die App</button></div>
+      <label class="sec" for="vt" style="display:block;margin-top:0">Dein Vorschlag</label><textarea class="in" id="vt" placeholder="${cat==='Wissen'?'z. B. Karte zur Handlungskostenzuschlagskalkulation':'z. B. Dunkler Modus für die Notizen'}">${esc(route.txt||'')}</textarea>
+      <p id="verr" class="small" style="color:var(--acc);min-height:1.4em;margin:6px 0"></p>
+      <button class="btn" id="vsend">Vorschlag absenden</button>
+      ${q.length?`<p class="sec">Wartet auf Internet</p>${q.map((x,i)=>`<div class="task"><span class="mut small">${esc(x.cat)} · ${fmtD(x.at)}</span><p style="white-space:pre-wrap;margin:6px 0 12px">${esc(x.text)}</p><div class="row"><button class="btn" data-qs="${i}">Jetzt absenden</button><button class="btn alt" data-qd="${i}">Löschen</button></div></div>`).join('')}`:''}`;
+    M.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click',()=>{route.cat=b.dataset.cat;route.txt=$('#vt').value;render()}));
+    $('#vt').addEventListener('input',()=>{$('#verr').textContent=''});
+    $('#vsend').addEventListener('click',()=>{const t=$('#vt').value.trim();if(!t){$('#verr').textContent='Schreib zuerst etwas in das Feld.';return}
+      const item={cat,text:t,at:Date.now()};route.txt='';
+      if(!navigator.onLine){const qq=ls.get('queue',[]);qq.push(item);ls.set('queue',qq);toast('Gespeichert. Du wirst erinnert, sobald du online bist.');render();return}
+      sendForm(item)});
+    M.querySelectorAll('[data-qs]').forEach(b=>b.addEventListener('click',()=>{const qq=ls.get('queue',[]);const it=qq[+b.dataset.qs];if(!it)return;if(!navigator.onLine){toast('Du bist noch offline.');return}qq.splice(+b.dataset.qs,1);ls.set('queue',qq);sendForm(it)}));
+    M.querySelectorAll('[data-qd]').forEach(b=>b.addEventListener('click',()=>{const qq=ls.get('queue',[]);qq.splice(+b.dataset.qd,1);ls.set('queue',qq);render()}));return}
+  if(v==='einst'){chrome('Speicher',true);
+    M.innerHTML=`<h2>Gespeicherte Originale</h2><p class="mut">Original-Seiten, die du einmal geöffnet hast, bleiben auf dem Handy, damit du sie auch offline ansehen kannst.</p><p style="font-size:20px;margin:10px 0 16px"><b id="osz">wird berechnet …</b></p>
+      <button class="btn alt" id="odel">Gespeicherte Originale löschen</button><p class="mut small">Die Karten selbst bleiben immer offline erhalten.</p>
+      <h2 style="margin-top:34px">Inhalte</h2><p class="mut">Stand: ${fmtD(D.at)} · ${D.cards.length} Karten · ${(D.tasks||[]).length} Aufgaben</p><button class="btn alt" id="upd">Jetzt nach Neuem suchen</button>`;
+    origSize().then(s=>{const e=$('#osz');if(e)e.textContent=s.n?`${s.n} Seite${s.n==1?'':'n'} · ${(s.b/1048576).toFixed(1).replace('.',',')} MB`:'Noch keine gespeichert'});
+    $('#odel').addEventListener('click',async e=>{const b=e.currentTarget;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Wirklich löschen?';return}try{await caches.delete('ikm-orig')}catch{}toast('Gespeicherte Originale gelöscht');render()});
+    $('#upd').addEventListener('click',()=>refresh(false));return}
+  if(v==='install'){chrome('Installieren',true);
+    M.innerHTML=`${deferred?'<button class="btn" id="inst" style="margin-bottom:18px">IKM jetzt installieren</button>':''}<h3>Android (Chrome)</h3><ol class="md"><li>Seite in Chrome öffnen</li><li>Oben rechts auf <b>⋮</b> tippen</li><li><b>„App installieren“</b> bzw. <b>„Zum Startbildschirm hinzufügen“</b> wählen</li></ol>
+      <h3 style="margin-top:20px">iPhone (Safari)</h3><ol class="md"><li>Seite in Safari öffnen</li><li>Unten auf das <b>Teilen-Symbol</b> (Quadrat mit Pfeil) tippen</li><li><b>„Zum Home-Bildschirm“</b> wählen</li></ol>
+      <div class="note">Danach öffnet sich IKM wie eine normale App mit eigenem Symbol und funktioniert auch ohne Internet. Neue Inhalte holt sie sich automatisch, sobald du online bist.</div>`;
+    const ib=$('#inst');if(ib)ib.addEventListener('click',async()=>{deferred.prompt();try{await deferred.userChoice}catch{}deferred=null;render()});return}
+}
+let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
+
+function sendForm(it){const txt=`[${it.cat}] ${it.text}`;
+  const done=()=>{window.open(FORM,'_blank','noopener');toast('Text kopiert – im Formular einfügen und absenden.')};
+  if(navigator.clipboard)navigator.clipboard.writeText(txt).then(done,done);else done();if(route.v==='vorschlag')render()}
+function pendingHint(){const q=ls.get('queue',[]);if(q.length&&navigator.onLine)toast(`${q.length} Vorschlag${q.length>1?'e warten':' wartet'} – unter „Mehr“ absenden.`)}
+
+/* ---------- Originale ---------- */
+async function origSize(){let n=0,b=0;try{const c=await caches.open('ikm-orig');for(const k of await c.keys()){const r=await c.match(k);if(r){n++;b+=(await r.blob()).size}}}catch{}return {n,b}}
+const urls=[];
+async function showPages(title,paths){const ov=$('#ov');$('#ovh').textContent=title;const B=$('#ovb');ov.hidden=false;document.body.style.overflow='hidden';
+  B.innerHTML=`<div class="pages">${paths.map((p,i)=>`<div data-pi="${i}"><p class="pmsg">Seite ${i+1} wird geladen …</p></div>`).join('')}</div>`;
+  for(let i=0;i<paths.length;i++){const box=B.querySelector(`[data-pi="${i}"]`);if(!box)return;
+    try{const r=await fetch(D.orig[paths[i]]);if(!r.ok)throw new Error(r.status===504?'offline':'x');
+      const bl=new Blob([await dec(await r.arrayBuffer())],{type:'image/jpeg'});const u=URL.createObjectURL(bl);urls.push(u);
+      box.innerHTML=`<img alt="Original-Seite ${i+1}" src="${u}">`}
+    catch(e){box.innerHTML=`<p class="pmsg">${e.message==='offline'||!navigator.onLine?'Diese Seite ist nur mit Internet verfügbar.':'Seite konnte nicht geladen werden.'}</p>`}}}
+function closeOv(){$('#ov').hidden=true;document.body.style.overflow='';$('#ovb').innerHTML='';while(urls.length)URL.revokeObjectURL(urls.pop())}
+$('#ovx').addEventListener('click',closeOv);addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)closeOv()});
+
+/* ---------- Neuigkeiten ---------- */
+function bell(){const last=ls.get('newsSeen',0);$('#belldot').hidden=!(D.news||[]).some(n=>(n.at||0)>last)}
+$('#bell').addEventListener('click',()=>{const last=ls.get('newsSeen',0);const N=(D.news||[]).slice().sort((a,b)=>(b.at||0)-(a.at||0));
+  $('#ovh').textContent='Neuigkeiten';$('#ovb').innerHTML=N.length?N.map(n=>`<div class="ni${(n.at||0)>last?' nw':''}"><span class="mut small">${fmtD(n.at)}</span><h3>${esc(n.title||'')}</h3><p>${esc(n.text||'')}</p></div>`).join(''):'<p class="empty">Noch keine Neuigkeiten.</p>';
+  $('#ov').hidden=false;document.body.style.overflow='hidden';ls.set('newsSeen',Date.now());bell()});
+
+/* ---------- Start ---------- */
+async function refresh(silent){const old=D&&D.at;const r=await loadData();
+  if(r===true){setStat();bell();if(old&&D.at!==old){const prev=ls.get('known',[]);const n=D.cards.filter(c=>!prev.includes(c.id)).length;toast(n?`${n} neue Karte${n>1?'n':''} geladen`:'Inhalte aktualisiert');render()}else if(!silent)toast('Alles ist aktuell.');ls.set('known',D.cards.map(c=>c.id))}
+  else if(r==='key'){KEY=null;await kvSet('key',null);location.reload()}
+  else if(!silent)toast(navigator.onLine?'Gerade nicht erreichbar.':'Du bist offline.')}
+async function start(){const r=await loadData();
+  if(r!==true){if(r==='key'){KEY=null;await kvSet('key',null);$('#lockmsg').textContent='Das Passwort wurde geändert. Bitte neu eingeben.'}else $('#lockmsg').textContent='Inhalte konnten nicht geladen werden. Für den ersten Start brauchst du Internet.';$('#lock').hidden=false;$('#app').hidden=true;return}
+  $('#lock').hidden=true;$('#app').hidden=false;
+  const prev=ls.get('known',null);if(!prev){ls.set('known',D.cards.map(c=>c.id));ls.set('seen',D.cards.map(c=>c.id))}
+  else{const nw=D.cards.filter(c=>!prev.includes(c.id)).length;ls.set('known',D.cards.map(c=>c.id));if(nw)setTimeout(()=>toast(`${nw} neue Karte${nw>1?'n':''} seit deinem letzten Besuch`),600)}
+  setStat();bell();render();pendingHint()}
+(async()=>{if('serviceWorker' in navigator){try{await navigator.serviceWorker.register('sw.js')}catch{}
+    let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded)return;reloaded=true;if(D)toast('App aktualisiert')})}
+  const k=await kvGet('key');if(k){KEY=k;start()}else{$('#lock').hidden=false}})();
+}
+</script>
+</body>
+</html>

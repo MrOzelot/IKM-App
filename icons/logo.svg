@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect x="10" y="10" width="492" height="492" rx="112" fill="#F7F3EA" stroke="#C9BFA9" stroke-width="12"/>
+<g stroke="#E4572E" stroke-width="12" stroke-linecap="round"><line x1="146" y1="160" x2="256" y2="88"/><line x1="256" y1="88" x2="366" y2="160"/></g>
+<g fill="#E4572E"><circle cx="146" cy="160" r="24"/><circle cx="256" cy="88" r="24"/><circle cx="366" cy="160" r="24"/></g>
+<text x="256" y="390" text-anchor="middle" font-family="DejaVu Serif" font-weight="bold" font-size="168" letter-spacing="2" fill="#2B2B2B">IKM</text>
+</svg>

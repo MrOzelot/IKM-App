@@ -49,7 +49,7 @@ textarea.in{min-height:120px;resize:vertical}
 #lock .in{background:#fff;color:#2a1215;border:0}
 #lock .btn{background:var(--mark);color:#2a1215;width:100%}
 #lock .box{width:100%;max-width:380px;text-align:center}
-#lock .kbig{margin-bottom:10px}
+#lock .kbig{margin-bottom:34px}
 #lock form{display:grid;gap:12px;margin-top:20px}
 #lockmsg{min-height:1.5em;color:#fff;font-weight:600;font-size:15px}
 </style>
@@ -152,6 +152,11 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
 .seg{display:flex;gap:8px;margin:10px 0 14px}
 .seg button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
 .seg button[aria-pressed=true]{border-color:var(--acc);background:var(--accs);font-weight:600}
+.qprog{height:8px;border-radius:99px;background:var(--blue2);overflow:hidden}.qprog span{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .3s}
+.qopts{display:grid;gap:10px;margin:16px 0}
+.qo{text-align:left;min-height:52px;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;font-weight:500;box-shadow:0 3px 0 var(--line)}
+.qo.right{border-color:#1f9d55;background:light-dark(#e7f7ee,#173524)}.qo.wrong{border-color:var(--acc);background:var(--accs)}.qo:disabled{opacity:1}
+.qfb{padding:12px 14px;border-radius:10px;margin:0 0 14px}.qfb.good{background:light-dark(#e7f7ee,#173524)}.qfb.bad{background:var(--accs)}
 .note{padding:12px 14px;border-radius:10px;background:var(--blue2);margin:14px 0}
 </style>
 
@@ -205,7 +210,7 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
 .pbub u{text-decoration:none;color:#c8102e}
 .pbub:not([hidden]){animation:bubIn .25s ease both}
 @keyframes bubIn{from{opacity:0;transform:translateY(4px) scale(.96)}to{opacity:1;transform:none}}
-.kbig{width:130px;height:106px;margin:0 auto 6px;display:block}
+.kbig{width:130px;height:106px;margin:0 auto 34px;display:block}
 .kbig svg{width:100%;height:100%;overflow:visible}
 .kmini{display:flex;align-items:center;gap:12px;justify-content:center;color:var(--mut)}
 .kmini span.k{width:64px;height:52px;flex:none}
@@ -306,7 +311,7 @@ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=
 function openOv(){$('#ov').hidden=false;document.body.style.overflow='hidden';depth++;try{history.pushState({d:depth,ov:1},'')}catch{}}
 function chrome(title,back){$('#ttl').textContent=title;$('#back').hidden=!back;$('#tblogo').hidden=!!back;
   document.querySelectorAll('[data-go]').forEach(b=>b.toggleAttribute('aria-current',false));
-  const tab={lernen:'lernen',lf:'lernen',card:'lernen',aufgaben:'aufgaben',notizen:'notizen',mehr:'mehr',vorschlag:'mehr',einst:'mehr',install:'mehr'}[route.v];
+  const tab={lernen:'lernen',lf:'lernen',card:'lernen',aufgaben:'aufgaben',quiz:'aufgaben',notizen:'notizen',mehr:'mehr',vorschlag:'mehr',einst:'mehr',install:'mehr'}[route.v];
   const nb=document.querySelector(`[data-go="${tab}"]`);if(nb)nb.setAttribute('aria-current','page')}
 
 const seenCards=()=>new Set(ls.get('seen',[]));
@@ -343,11 +348,35 @@ function render(){const M=$('#main');const v=route.v;const seen=seenCards();
     if(nT)$('#gotasks').addEventListener('click',()=>resetTo(0,()=>{hist=[{v:'lernen'}];depth=1;try{history.pushState({d:1},'')}catch{}route={v:'aufgaben',f:c.f};render();scrollTo(0,0)}));return}
   if(v==='aufgaben'){chrome('Aufgaben',false);const T=D.tasks||[];const fs=[...new Set(T.map(t=>t.f).filter(Boolean))].sort((a,b)=>lfN(a)-lfN(b));
     const f=route.f||'';const L=T.filter(t=>!f||t.f===f).sort((a,b)=>(b.c||0)-(a.c||0));const open=route.open||(route.open=new Set());
-    M.innerHTML=T.length?`<label class="sec" for="tf" style="display:block;margin-top:0">Lernfeld</label><select class="in" id="tf"><option value="">Alle (${T.length})</option>${fs.map(x=>`<option${x===f?' selected':''}>${esc(x)}</option>`).join('')}</select><p class="sec">${L.length} Aufgabe${L.length==1?'':'n'}</p>`+
+    const qf=ls.get('qf','');const qn=ls.get('qn',10);
+    const builder=`<div class="task qb"><h3 style="margin:0 0 4px">Übung erstellen</h3><p class="mut small" style="margin:0 0 12px">Karti stellt dir Fragen aus den Karten zusammen. Klappt auch ohne Internet.</p>
+      <label class="small mut" for="qlf">Lernfeld</label><select class="in" id="qlf" style="margin:4px 0 10px"><option value="">Alle Lernfelder</option>${lfs().map(([x,n])=>`<option${x===qf?' selected':''}>${esc(x)}</option>`).join('')}</select>
+      <div class="seg" role="group" aria-label="Anzahl der Fragen">${[5,10,20].map(n=>`<button data-qn="${n}" aria-pressed="${n===qn}">${n} Fragen</button>`).join('')}</div>
+      <button class="btn" id="qgo" style="width:100%">Übung starten</button></div>`;
+    M.innerHTML=builder+(T.length?`<label class="sec" for="tf" style="display:block">Gespeicherte Aufgaben</label><select class="in" id="tf"><option value="">Alle (${T.length})</option>${fs.map(x=>`<option${x===f?' selected':''}>${esc(x)}</option>`).join('')}</select><p class="sec">${L.length} Aufgabe${L.length==1?'':'n'}</p>`+
       L.map(t=>`<article class="task"><span class="mut small">${esc(t.f||'')}</span><span class="lvl">${esc(t.lvl||'')}</span><h3 style="margin-top:4px">${esc(t.t||'Aufgabe')}</h3><div class="md">${md(t.q)}</div><button class="btn${open.has(t.id)?' alt':''}" data-sol="${esc(t.id)}">${open.has(t.id)?'Lösung verbergen':'Lösung anzeigen'}</button>${open.has(t.id)?`<div class="sol md"><b>Musterlösung</b>${md(t.a)}</div>`:''}</article>`).join('')
-      :'<p class="empty">Noch keine Übungsaufgaben.</p>';
+      :'');
     const tf=$('#tf');if(tf)tf.addEventListener('change',()=>{route.f=tf.value;render()});
+    M.querySelectorAll('[data-qn]').forEach(b=>b.addEventListener('click',()=>{ls.set('qn',+b.dataset.qn);M.querySelectorAll('[data-qn]').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
+    $('#qlf').addEventListener('change',e=>ls.set('qf',e.target.value));
+    $('#qgo').addEventListener('click',()=>{const Q=makeQuiz($('#qlf').value,ls.get('qn',10));if(!Q.length){toast('Dafür gibt es noch zu wenige Karten.');return}go('quiz',{Q,i:0,ok:0,ans:null})});
     M.querySelectorAll('[data-sol]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.sol;open.has(id)?open.delete(id):open.add(id);const y=scrollY;render();scrollTo(0,y)}));return}
+  if(v==='quiz'){chrome('Übung',true);const {Q}=route;
+    if(route.i>=Q.length){const p=Math.round(route.ok/Q.length*100);
+      M.innerHTML=`<div style="text-align:center;padding:10px 0 20px"><div class="kbig peek ${p>=50?'wave':'sad'}" style="position:static">${KSVG}</div><h2>${route.ok} von ${Q.length} richtig</h2><p class="mut">${p===100?'Perfekt! Du bist ein echter Prüfungsheld.':p>=70?'Stark! Da sitzt schon richtig viel.':p>=50?'Gut gemacht! Ein paar Karten nochmal anschauen, dann passt das.':'Nicht schlimm, dafür üben wir ja! Schau dir die Karten nochmal in Ruhe an.'}</p>
+        <div class="row" style="justify-content:center;margin-top:16px"><button class="btn" id="qagain">Neue Übung</button><button class="btn alt" id="qend">Fertig</button></div></div>`+
+        (route.wrong&&route.wrong.length?`<p class="sec">Nochmal anschauen</p><div class="clist">${[...new Set(route.wrong)].map(id=>D.cards.find(c=>c.id===id)).filter(Boolean).map(c=>cardItem(c,false)).join('')}</div>`:'');
+      bindCards(M);$('#qagain').addEventListener('click',()=>{const N=makeQuiz(ls.get('qf',''),ls.get('qn',10));Object.assign(route,{Q:N,i:0,ok:0,ans:null,wrong:[]});render();scrollTo(0,0)});
+      $('#qend').addEventListener('click',()=>history.back());return}
+    const q=Q[route.i];const a=route.ans;
+    M.innerHTML=`<div class="qprog"><span style="width:${route.i/Q.length*100}%"></span></div><p class="mut small" style="margin:10px 0 4px">Frage ${route.i+1} von ${Q.length} · ${esc(q.f)}</p>
+      <h2 style="font-size:21px">${esc(q.ask)}</h2>${q.ctx?`<div class="lead" style="--c:${lfCol(q.f)}">${q.ctx}</div>`:''}
+      <div class="qopts">${q.opts.map((o,j)=>`<button class="qo${a==null?'':j===q.ok?' right':j===a?' wrong':''}" data-qo="${j}"${a==null?'':' disabled'}>${esc(o)}</button>`).join('')}</div>
+      ${a==null?'':`<div class="qfb ${a===q.ok?'good':'bad'}"><b>${a===q.ok?'Richtig!':'Leider falsch.'}</b> ${a===q.ok?'':'Richtig ist: „'+esc(q.opts[q.ok])+'“.'}</div>
+      <div class="row"><button class="btn" id="qnext">${route.i+1<Q.length?'Nächste Frage':'Ergebnis ansehen'}</button><button class="btn alt" id="qcard">Karte ansehen</button></div>`}`;
+    M.querySelectorAll('[data-qo]').forEach(b=>b.addEventListener('click',()=>{route.ans=+b.dataset.qo;if(route.ans===q.ok)route.ok++;else(route.wrong=route.wrong||[]).push(q.card);render()}));
+    if(a!=null){$('#qnext').addEventListener('click',()=>{route.i++;route.ans=null;render();scrollTo(0,0)});$('#qcard').addEventListener('click',()=>go('card',{id:q.card}))}
+    return}
   if(v==='notizen'){chrome('Original-Notizen',false);const N=D.notes||[];
     M.innerHTML=`<p class="mut">Deine kompletten Mitschriften als Original-Seiten. Brauchen Internet beim ersten Öffnen, danach sind sie auch offline da.</p><div class="clist tiles">${N.map((n,i)=>`<button class="lfb row" data-nb="${i}" style="--c:${lfCol(n.l)}"><span class="lfn">${lfSvg(n.l)}</span><span><b>${esc(n.l)}</b><small>${n.p.length} Seiten</small></span></button>`).join('')}</div>`;
     M.querySelectorAll('[data-nb]').forEach(b=>b.addEventListener('click',()=>{const n=N[+b.dataset.nb],k=lfN(n.l);showPages(n.l,n.p.map(p=>`notizen/LF${k}/${String(p).padStart(2,'0')}.jpg`).filter(p=>D.orig[p]))}));return}
@@ -392,6 +421,34 @@ function sendForm(it){const txt=`[${it.cat}] ${it.text}`;
   if(navigator.clipboard)navigator.clipboard.writeText(txt).then(done,done);else done();if(route.v==='vorschlag')render()}
 function pendingHint(){const q=ls.get('queue',[]);if(q.length&&navigator.onLine)toast(`${q.length} Vorschlag${q.length>1?'e warten':' wartet'} – unter „Mehr“ absenden.`)}
 
+
+
+/* ---------- Übungen offline erstellen ---------- */
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const plain=t=>String(t||'').replace(/\*\*/g,'').replace(/^\s*([-•]|\d+\.)\s+/,'').trim();
+function boldTerms(c){const out=[];String(c.e||'').replace(/\*\*([^*]{3,40})\*\*/g,(m,t)=>{t=t.trim().replace(/[:.,]$/,'');const w=t.split(/\s+/);if(/^[A-ZÄÖÜ]/.test(t)&&w.length<=3&&!w.some(x=>/^(an|nach|im|in|der|die|das|den|dem|des|und|oder|von|vom|zu|zum|zur|mit|für|bei|auf|ab|bis|ist|sind|nicht|kein|keine|ein|eine)$/.test(x))&&!/\d/.test(t))out.push(t);return m});return [...new Set(out)]}
+function pick3(pool,right,key=x=>x){const seen=new Set([key(right).toLowerCase()]);const out=[];for(const x of shuf(pool)){const k=key(x).toLowerCase();if(seen.has(k))continue;seen.add(k);out.push(x);if(out.length===3)break}return out.length===3?out:null}
+const stems=t=>String(t||'').toLowerCase().split(/[^a-zäöüß]+/).filter(w=>w.length>=5).map(w=>w.slice(0,6));
+const hasStem=(txt,st)=>{const l=String(txt||'').toLowerCase();return st.some(x=>l.includes(x))};
+function maskT(txt,title){let out=esc(txt);for(const w of String(title).split(/[^A-Za-zÄÖÜäöüß-]+/).filter(w=>w.length>=5)){out=out.replace(new RegExp(w.slice(0,Math.max(5,w.length-2)).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'[a-zäöüß-]*','gi'),'<mark>…</mark>')}return out}
+function mc(right,wrong){const opts=shuf([right,...wrong]);return {opts,ok:opts.indexOf(right)}}
+function makeQuiz(f,n){const cards=D.cards.filter(c=>!f||c.f===f);if(cards.length<2)return [];
+  const others=c=>{const same=D.cards.filter(x=>x.f===c.f&&x.id!==c.id);return same.length>=3?same:D.cards.filter(x=>x.id!==c.id)};
+  const gens=[
+    c=>{if(!c.s)return null;const w=pick3(others(c),c,x=>x.t);if(!w)return null;return {ask:'Zu welchem Thema passt diese Beschreibung?',ctx:maskT(c.s,c.t),...mc(c.t,w.map(x=>x.t))}},
+    c=>{const terms=boldTerms(c);if(!terms.length)return null;const lines=String(c.e||'').split('\n').filter(l=>/\*\*[^*]{3,40}\*\*/.test(l)&&plain(l).length>25&&plain(l).length<260);
+      for(const l of shuf(lines)){const ts=boldTerms({e:l});const t=shuf(ts)[0];if(!t)continue;
+        const pool=[...new Set(others(c).flatMap(boldTerms).concat(terms))].filter(x=>!plain(l).toLowerCase().includes(x.toLowerCase()));const w=pick3(pool,t);if(!w)continue;
+        if(plain(l).replace(t,'').replace(/[^A-Za-zÄÖÜäöüß]/g,'').length<20)continue;const gap=esc(plain(l)).replace(esc(t),'<mark>______</mark>');if(!gap.includes('______'))continue;
+        return {ask:'Welcher Begriff fehlt in der Lücke?',ctx:gap,...mc(t,w)}}return null},
+    c=>{const ks=(c.k||[]).filter(k=>k.length>2&&!hasStem(c.t,stems(k))&&!c.t.toLowerCase().includes(k.toLowerCase()));if(!ks.length)return null;const k=shuf(ks)[0];
+      const st=stems(k).length?stems(k):[k.toLowerCase()];const w=pick3(others(c).filter(x=>!(x.k||[]).some(y=>y.toLowerCase()===k.toLowerCase())&&!hasStem(x.t+' '+x.e+' '+(x.k||[]).join(' '),st)),c,x=>x.t);if(!w)return null;
+      return {ask:`Zu welcher Karte gehört das Stichwort „${k}“?`,ctx:'',...mc(c.t,w.map(x=>x.t))}}
+  ];
+  const Q=[];const order=shuf(cards);let tries=0;
+  while(Q.length<n&&tries<n*12){const c=order[tries%order.length];const g=gens[Math.floor(Math.random()*gens.length)];tries++;
+    const q=g(c);if(q&&!Q.some(x=>x.card===c.id&&x.ask===q.ask)){Q.push({...q,card:c.id,f:c.f})}}
+  return Q}
 
 /* ---------- Karti ---------- */
 let kT=null,kI=0,kCard=null;
